@@ -50,7 +50,7 @@ const config = {
     // Redis Configuration (Upstash - Free tier)
     // do not change keys here, as the aiQueue.js expects redisConfig to be an object with host, port, password keys. This is designed to be easily passed to ioredis.
     redisConfig: {
-        host: process.env.REDIS_HOST,
+        host: (process.env.REDIS_HOST || '').replace(/^https?:\/\//, '').replace(/\/$/, ''),
         port: Number(process.env.REDIS_PORT) || 6379,
         password: process.env.REDIS_PASSWORD,
     },
@@ -62,7 +62,7 @@ const config = {
 // Validate required environment variables in production
 if (config.nodeEnv === 'production') {
     const required = ['MONGODB_URI', 'JWT_SECRET', 'EMAIL_HOST', 'EMAIL_USER', 'EMAIL_PASSWORD'];
-    const missing = required.filter(key => !process.env[key]);
+    const missing = required.filter((key) => !process.env[key]);
 
     if (missing.length > 0) {
         throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
