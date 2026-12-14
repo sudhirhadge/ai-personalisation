@@ -6,6 +6,7 @@ node_modules/
 
 # Build output (for React app)
 client/build/
+client/dist/
 server/build/
 
 # Uploads directory (should NOT be in Git)
