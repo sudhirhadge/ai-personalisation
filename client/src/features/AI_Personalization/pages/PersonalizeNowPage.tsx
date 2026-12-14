@@ -58,7 +58,11 @@ function GenerationConfigurator() {
 
             {modeConfig.hasPromptInput && (
                 <div className="mb-4">
-                    <PromptInput value={prompt} onChange={setPrompt} disabled={generateAI.isPending} />
+                    <PromptInput
+                        value={prompt}
+                        onChange={setPrompt}
+                        disabled={generateAI.isPending}
+                    />
                 </div>
             )}
 
@@ -83,7 +87,11 @@ function PersonalizeWizard() {
 
     // Once generation has started (or finished), the mode-selection wizard
     // is done — GenerationStatusPanel takes over for PROCESSING/DONE/FAILED.
-    if (session.status === 'PROCESSING' || session.status === 'DONE' || session.status === 'FAILED') {
+    if (
+        session.status === 'PROCESSING' ||
+        session.status === 'DONE' ||
+        session.status === 'FAILED'
+    ) {
         return (
             <div className="bg-white rounded-xl shadow-lg p-6 mt-6">
                 <GenerationStatusPanel />
@@ -122,8 +130,10 @@ function PersonalizeNowPageContent() {
         return (
             <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 to-blue-50">
                 <div className="text-center">
-                    <div className="text-red-600 text-lg mb-4">❌ Failed to load session. Please use a valid link.</div>
-                    <button onClick={() => navigate('/')} className="btn-primary">
+                    <div className="text-red-600 text-lg mb-4">
+                        ❌ Failed to load session. Please use a valid link.
+                    </div>
+                    <button onClick={() => navigate('/personalise')} className="btn-primary">
                         Create New Session
                     </button>
                 </div>
@@ -135,7 +145,9 @@ function PersonalizeNowPageContent() {
         <div className="min-h-screen bg-gradient-to-br from-purple-50 to-blue-50 py-12 px-4">
             <div className="max-w-4xl mx-auto">
                 <div className="text-center mb-8">
-                    <h1 className="text-4xl font-bold text-purple-900 mb-2">Personalize Your Product</h1>
+                    <h1 className="text-4xl font-bold text-purple-900 mb-2">
+                        Personalize Your Product
+                    </h1>
                     <p className="text-gray-600">
                         Product: <span className="font-semibold">{session.productSku}</span>
                         <br />
@@ -170,7 +182,7 @@ function PersonalizeNowPage() {
             <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 to-blue-50">
                 <div className="text-center">
                     <div className="text-red-600 text-lg mb-4">❌ Invalid or missing token</div>
-                    <button onClick={() => navigate('/')} className="btn-primary">
+                    <button onClick={() => navigate('/personalise')} className="btn-primary">
                         Create New Session
                     </button>
                 </div>

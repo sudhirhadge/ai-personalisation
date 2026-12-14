@@ -27,8 +27,19 @@ function GenerationStatusPanel() {
         return (
             <div className="flex items-center gap-3 p-4 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">
                 <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                    <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                    />
+                    <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    />
                 </svg>
                 <span>Generating your personalized image — this can take up to a minute...</span>
             </div>
@@ -44,7 +55,7 @@ function GenerationStatusPanel() {
                     alt="Generated result"
                     className="w-full rounded-lg border-2 border-gray-200"
                 />
-                <Link to="/" className="btn-secondary inline-block mt-4">
+                <Link to="/personalise" className="btn-secondary inline-block mt-4">
                     Start a new session to try a different mode
                 </Link>
             </div>
@@ -57,7 +68,7 @@ function GenerationStatusPanel() {
                 <div className="alert alert-error">
                     {session.aiError || 'Generation failed. Please try again.'}
                 </div>
-                <Link to="/" className="btn-secondary inline-block mt-2">
+                <Link to="/personalise" className="btn-secondary inline-block mt-2">
                     Start a new session
                 </Link>
             </div>
