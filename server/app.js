@@ -1,7 +1,7 @@
 /**
  * Express Application Setup
  * Configures middleware, routes, and error handling
- * 
+ *
  * Architectural Decision:
  * - Separate app.js from server.js for testing flexibility
  * - Middleware applied in logical order
@@ -13,14 +13,17 @@ const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const config = require('./config');
+const userLoginRouter = require('./routes/users');
+const itemRouter = require('./routes/items');
 const sessionsRouter = require('./routes/sessions'); // phase 1: session routes
-const swaggerUi = require("swagger-ui-express");
-const swaggerSpec = require("./swagger/swagger");
-const storageRouter = require('./routes/storage');  // phase 2: storage routes
+const swaggerUi = require('swagger-ui-express');
+const swaggerSpec = require('./swagger/swagger');
+const storageRouter = require('./routes/storage'); // phase 2: storage routes
 const path = require('path'); // For serving static files (uploads)
 const aiRouter = require('./routes/ai');
 const wrapperTemplatesRouter = require('./routes/wrapperTemplates'); // public wrapper-template catalog
 const { aiQueue } = require('./queues/aiQueue'); // Import the AI queue for testing
+const cookieParser = require('cookie-parser'); // Import cookie-parser to handle cookies
 
 // Add this route registration:
 
@@ -31,22 +34,28 @@ const app = express();
 app.use(
     helmet({
         crossOriginResourcePolicy: {
-            policy: "cross-origin",
+            policy: 'cross-origin',
         },
     })
 );
 
 // CORS configuration
-app.use(cors({
-    origin: config.nodeEnv === 'production'
-        ? false // Will be set via environment in production
-        : ['http://localhost:5173', 'http://localhost:3000'],
-    credentials: true,
-}));
+app.use(
+    cors({
+        origin:
+            config.nodeEnv === 'production'
+                ? false // Will be set via environment in production
+                : ['http://localhost:5173', 'http://localhost:3000'],
+        credentials: true,
+    })
+);
 
 // Body parsing middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Middleware to parse cookies // required for refreshtokens
+app.use(cookieParser());
 
 // Logging middleware
 if (config.nodeEnv === 'development') {
@@ -54,6 +63,11 @@ if (config.nodeEnv === 'development') {
 } else {
     app.use(morgan('combined'));
 }
+
+// login and register routes
+app.use('/api/v1/users', userLoginRouter);
+// items routes
+app.use('/api/v1/items', itemRouter);
 
 // Phase 1: Session routes for creating and managing personalization sessions
 app.use('/api/v1/sessions', sessionsRouter);
@@ -91,11 +105,7 @@ app.get('/health', (req, res) => {
     });
 });
 
-app.use(
-    "/api-docs",
-    swaggerUi.serve,
-    swaggerUi.setup(swaggerSpec)
-);
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Root endpoint
 app.get('/', (req, res) => {
@@ -121,9 +131,7 @@ app.use((err, req, res, next) => {
 
     res.status(err.status || 500).json({
         success: false,
-        error: config.nodeEnv === 'production'
-            ? 'Internal server error'
-            : err.message,
+        error: config.nodeEnv === 'production' ? 'Internal server error' : err.message,
     });
 });
 
