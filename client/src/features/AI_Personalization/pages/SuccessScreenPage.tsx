@@ -25,8 +25,18 @@ function SuccessScreenPage({ sessionData }: SuccessScreenPageProps) {
                 <div className="card">
                     <div className="flex justify-center mb-6">
                         <div className="w-20 h-20 bg-gradient-to-br from-green-500 to-green-700 rounded-full flex items-center justify-center">
-                            <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                            <svg
+                                className="w-10 h-10 text-white"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={3}
+                                    d="M5 13l4 4L19 7"
+                                />
                             </svg>
                         </div>
                     </div>
@@ -35,7 +45,10 @@ function SuccessScreenPage({ sessionData }: SuccessScreenPageProps) {
                         <h1 className="text-3xl font-extrabold gradient-text">Session Created!</h1>
                         <p className="mt-3 text-gray-600">
                             Your personalization session for{' '}
-                            <span className="font-semibold text-gray-900">{sessionData.productSku}</span> is ready
+                            <span className="font-semibold text-gray-900">
+                                {sessionData.productSku}
+                            </span>{' '}
+                            is ready
                         </p>
                     </div>
 
@@ -45,7 +58,9 @@ function SuccessScreenPage({ sessionData }: SuccessScreenPageProps) {
                     </div>
 
                     <div className="mb-6">
-                        <p className="text-sm font-semibold text-gray-700 mb-3">Your Personalization Link:</p>
+                        <p className="text-sm font-semibold text-gray-700 mb-3">
+                            Your Personalization Link:
+                        </p>
 
                         <div className="bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg p-4 mb-4">
                             <code className="text-sm text-primary-600 break-all">{link}</code>
@@ -56,7 +71,9 @@ function SuccessScreenPage({ sessionData }: SuccessScreenPageProps) {
                         </div>
 
                         <button
-                            onClick={() => navigate(`/personalize-now?token=${sessionData.jwtToken}`)}
+                            onClick={() =>
+                                navigate(`/personalize-now?token=${sessionData.jwtToken}`)
+                            }
                             className="btn-primary w-full"
                         >
                             Personalize Now
@@ -65,7 +82,7 @@ function SuccessScreenPage({ sessionData }: SuccessScreenPageProps) {
 
                     <div className="text-center">
                         <button
-                            onClick={() => navigate('/')}
+                            onClick={() => navigate('/personalise')}
                             className="text-gray-500 hover:text-gray-700 text-sm font-medium transition-colors"
                         >
                             ← Create another session

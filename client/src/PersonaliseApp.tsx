@@ -1,23 +1,22 @@
 /**
- * Main App Component
- * Sets up routing for the application
+ * AI Personalization feature routes.
  *
- * Architectural Decision:
- * - React Router for client-side navigation
- * - Clean separation of pages
+ * Mounted alongside the legacy AppContent homepage by App.tsx, which owns the
+ * single top-level Router. These paths are absolute (not nested under a
+ * parent Route) so that /personalize-now stays unprefixed — it's the public
+ * deep link embedded in session JWTs (see personalizationLink.ts) and must
+ * not move.
  */
-import { Route, BrowserRouter as Router, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
 import CreateSessionPage from './features/AI_Personalization/pages/CreateSessionPage';
 import PersonalizeNowPage from './features/AI_Personalization/pages/PersonalizeNowPage';
 
 function PersonaliseApp() {
     return (
-        <Router>
-            <Routes>
-                <Route path="/" element={<CreateSessionPage />} />
-                <Route path="/personalize-now" element={<PersonalizeNowPage />} />
-            </Routes>
-        </Router>
+        <Routes>
+            <Route path="/personalise" element={<CreateSessionPage />} />
+            <Route path="/personalize-now" element={<PersonalizeNowPage />} />
+        </Routes>
     );
 }
 
