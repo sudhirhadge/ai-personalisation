@@ -1,9 +1,9 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchItems } from '../features/items/itemsSlice';
+import { fetchItems } from '../itemsSlice';
 import axios from 'axios';
-import AuthContext from './context/AuthContext';
-import ConfirmDialog from './ConfirmDialog';
+import AuthContext from '../../auth/context/AuthContext';
+import ConfirmDialog from '../../../shared/components/ConfirmDialog';
 
 function ItemList({ setCurrentItem }) {
     const dispatch = useDispatch();

@@ -1,10 +1,10 @@
 import { useContext, useState } from 'react';
-import AddItem from './components/AddItem';
-import AuthCard from './components/AuthCard';
-import AuthContext from './components/context/AuthContext';
-import ItemList from './components/ItemList';
-import Modal from './components/Modal';
-import UserInfo from './components/UserInfo';
+import AddItem from './features/items/components/AddItem';
+import AuthCard from './features/auth/components/AuthCard';
+import AuthContext from './features/auth/context/AuthContext';
+import ItemList from './features/items/components/ItemList';
+import Modal from './shared/components/Modal';
+import UserInfo from './features/auth/components/UserInfo';
 
 export default function AppContent({ currentItem, setCurrentItem }) {
     const { user } = useContext(AuthContext);

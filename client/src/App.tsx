@@ -3,9 +3,9 @@ import { Provider } from 'react-redux';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import { store } from './store';
 
-import { AuthProvider } from './components/context/AuthContext';
+import { AuthProvider } from './features/auth/context/AuthContext';
 import AppContent from './AppContent';
-import SiteHeader from './components/SiteHeader';
+import SiteHeader from './SiteHeader';
 
 import './index.css';
 import PersonaliseApp from './PersonaliseApp';

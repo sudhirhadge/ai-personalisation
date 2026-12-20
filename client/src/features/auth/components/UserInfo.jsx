@@ -1,6 +1,6 @@
 import React, { useContext, useState } from 'react';
-import AuthContext from './context/AuthContext';
-import ConfirmDialog from './ConfirmDialog';
+import AuthContext from '../context/AuthContext';
+import ConfirmDialog from '../../../shared/components/ConfirmDialog';
 
 function UserInfo() {
     const { user, loading, logout } = useContext(AuthContext);
