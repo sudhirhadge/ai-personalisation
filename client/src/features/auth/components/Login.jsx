@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react';
-import AuthContext from '../components/context/AuthContext';
+import AuthContext from '../context/AuthContext';
 
 function Login() {
     const [username, setUsername] = useState('');

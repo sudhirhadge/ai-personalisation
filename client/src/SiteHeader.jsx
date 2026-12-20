@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import AuthContext from './context/AuthContext';
-import ThemeToggle from './ThemeToggle';
+import AuthContext from './features/auth/context/AuthContext';
+import ThemeToggle from './shared/components/ThemeToggle';
 
 function SiteHeader() {
     const { user } = useContext(AuthContext);

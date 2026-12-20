@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useContext } from 'react';
 import axios from 'axios';
 import { useDispatch } from 'react-redux';
-import { fetchItems } from '../features/items/itemsSlice';
-import AuthContext from './context/AuthContext';
+import { fetchItems } from '../itemsSlice';
+import AuthContext from '../../auth/context/AuthContext';
 
 function AddItem({ currentItem, setCurrentItem, onDone }) {
     const [name, setName] = useState('');
