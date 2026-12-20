@@ -72,7 +72,96 @@
   }
 
   .gradient-text {
-    @apply bg-gradient-to-r from-primary-600 to-primary-800 
+    @apply bg-gradient-to-r from-primary-600 to-primary-800
            bg-clip-text text-transparent;
+  }
+
+  /*
+   * "Watery" liquid-glass theme for the landing pages (homepage + AI
+   * Personalization entry). Kept separate from the classes above instead of
+   * restyling .card/.btn-primary/etc. directly, since those are shared with
+   * the personalize-now wizard pages, which aren't part of this redesign.
+   */
+  .watery-bg {
+    @apply relative isolate overflow-hidden
+           bg-gradient-to-br from-cyan-50 via-sky-100 to-teal-200
+           dark:from-slate-950 dark:via-cyan-950 dark:to-slate-900;
+  }
+
+  .watery-bg::before,
+  .watery-bg::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    border-radius: 9999px;
+    filter: blur(70px);
+    pointer-events: none;
+  }
+
+  .watery-bg::before {
+    @apply bg-cyan-300/50 dark:bg-cyan-500/20;
+    width: 28rem;
+    height: 28rem;
+    top: -9rem;
+    left: -7rem;
+  }
+
+  .watery-bg::after {
+    @apply bg-teal-300/50 dark:bg-teal-500/10;
+    width: 32rem;
+    height: 32rem;
+    bottom: -11rem;
+    right: -9rem;
+  }
+
+  .glass-panel {
+    @apply relative z-10 bg-white/40 dark:bg-white/[0.06] backdrop-blur-xl
+           border border-white/60 dark:border-white/10
+           rounded-3xl shadow-xl shadow-cyan-900/5;
+  }
+
+  .glass-row {
+    @apply bg-white/30 dark:bg-white/5 border border-white/50 dark:border-white/10
+           rounded-xl backdrop-blur-sm;
+  }
+
+  .glass-text {
+    @apply bg-gradient-to-r from-cyan-600 to-teal-600
+           dark:from-cyan-300 dark:to-teal-300
+           bg-clip-text text-transparent;
+  }
+
+  .glass-input {
+    @apply w-full px-4 py-3 text-base
+           bg-white/50 dark:bg-white/5
+           border border-white/70 dark:border-white/10 rounded-xl
+           text-gray-900 dark:text-white placeholder:text-gray-500/70
+           focus:outline-none focus:ring-4 focus:ring-cyan-400/30 focus:border-cyan-400
+           transition-all duration-200;
+  }
+
+  .glass-btn-primary {
+    @apply bg-gradient-to-r from-cyan-500 to-teal-600 text-white font-semibold
+           py-3 px-6 rounded-xl shadow-md shadow-cyan-900/20
+           hover:from-cyan-400 hover:to-teal-500 hover:shadow-lg hover:-translate-y-0.5
+           transition-all duration-200
+           disabled:opacity-60 disabled:cursor-not-allowed
+           disabled:hover:translate-y-0 disabled:hover:shadow-md;
+  }
+
+  .glass-btn-secondary {
+    @apply bg-white/50 dark:bg-white/10 text-cyan-800 dark:text-cyan-200 font-semibold
+           py-3 px-6 rounded-xl border border-white/60 dark:border-white/10
+           hover:bg-white/70 dark:hover:bg-white/20 transition-all duration-200;
+  }
+
+  .glass-alert-success {
+    @apply p-4 rounded-xl mb-6 border border-emerald-300/50 bg-emerald-50/60 text-emerald-800
+           dark:bg-emerald-500/10 dark:text-emerald-200 dark:border-emerald-400/20;
+  }
+
+  .glass-alert-error {
+    @apply p-4 rounded-xl mb-6 border border-rose-300/50 bg-rose-50/60 text-rose-800
+           dark:bg-rose-500/10 dark:text-rose-200 dark:border-rose-400/20;
   }
 }

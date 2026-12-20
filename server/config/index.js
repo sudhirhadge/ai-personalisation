@@ -37,19 +37,32 @@ const config = {
     // AI Configuration (Phase 3)
     huggingfaceApiKey: process.env.HUGGINGFACE_API_KEY || '',
 
+    // Dev-only: skip the real HF/BFL inference calls across all 4 generation
+    // modes (aiService.js checks this in generateImage, generateImageToImage,
+    // and processWrapperCompositeMultiRef) and return a cheap stand-in result
+    // instead — a placeholder image, the echoed source photo, or the free
+    // deterministic sharp composite. Lets you exercise the full
+    // upload -> generate -> poll -> result UI flow without spending API
+    // credits. Must default to false so a missing/unset env var never
+    // silently disables real generation in production.
+    bypassAi: process.env.BYPASS_AI === 'true',
+
     // Redis Configuration (Upstash - Free tier)
     // do not change keys here, as the aiQueue.js expects redisConfig to be an object with host, port, password keys. This is designed to be easily passed to ioredis.
     redisConfig: {
-        host: process.env.REDIS_HOST,
+        host: (process.env.REDIS_HOST || '').replace(/^https?:\/\//, '').replace(/\/$/, ''),
         port: Number(process.env.REDIS_PORT) || 6379,
         password: process.env.REDIS_PASSWORD,
     },
+
+    // config.js — add alongside huggingfaceApiKey
+    blackForestLabsApiKey: process.env.BFL_API_KEY, // set in env in next PR
 };
 
 // Validate required environment variables in production
 if (config.nodeEnv === 'production') {
     const required = ['MONGODB_URI', 'JWT_SECRET', 'EMAIL_HOST', 'EMAIL_USER', 'EMAIL_PASSWORD'];
-    const missing = required.filter(key => !process.env[key]);
+    const missing = required.filter((key) => !process.env[key]);
 
     if (missing.length > 0) {
         throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
