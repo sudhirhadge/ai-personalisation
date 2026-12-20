@@ -59,24 +59,32 @@ function AddItem({ currentItem, setCurrentItem }) {
     };
 
     if (!user) {
-        return <div>Please log in to add items.</div>;
+        return (
+            <div className="text-gray-600 dark:text-gray-300 text-sm">
+                Please log in to add items.
+            </div>
+        );
     }
 
     return (
-        <form onSubmit={handleAddItem}>
+        <form onSubmit={handleAddItem} className="space-y-4">
             <input
                 type="text"
+                className="glass-input"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Item Name"
             />
             <input
                 type="text"
+                className="glass-input"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Item Description"
             />
-            <button type="submit">{currentItem ? 'Update Item' : 'Add Item'}</button>
+            <button type="submit" className="glass-btn-primary w-full">
+                {currentItem ? 'Update Item' : 'Add Item'}
+            </button>
         </form>
     );
 }

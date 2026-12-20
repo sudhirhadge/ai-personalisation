@@ -18,7 +18,7 @@ function Login() {
     if (user) {
         return (
             <button
-                className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md"
+                className="w-full bg-rose-500/90 hover:bg-rose-500 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200"
                 onClick={() => logout()}
             >
                 Logout
@@ -29,7 +29,7 @@ function Login() {
     return (
         <form onSubmit={handleLogin} className="space-y-4">
             <input
-                className="w-full border border-gray-300 dark:border-gray-700 px-3 py-2 rounded-md focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+                className="glass-input"
                 type="text"
                 placeholder="Username"
                 value={username}
@@ -37,22 +37,16 @@ function Login() {
             />
 
             <input
-                className="w-full border border-gray-300 dark:border-gray-700 px-3 py-2 rounded-md focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+                className="glass-input"
                 type="password"
                 placeholder="Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
             />
 
-            {error && (
-                <div className="bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-300 text-sm p-2 rounded">
-                    {error}
-                </div>
-            )}
+            {error && <div className="glass-alert-error !mb-0 text-sm">{error}</div>}
 
-            <button className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-md">
-                Login
-            </button>
+            <button className="glass-btn-primary w-full">Login</button>
         </form>
     );
 }

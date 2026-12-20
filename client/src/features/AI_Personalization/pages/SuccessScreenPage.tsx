@@ -20,11 +20,11 @@ function SuccessScreenPage({ sessionData }: SuccessScreenPageProps) {
     const link = buildPersonalizeNowUrl(sessionData.jwtToken);
 
     return (
-        <div className="min-h-screen gradient-bg py-12 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-xl mx-auto">
-                <div className="card">
+        <div className="min-h-screen watery-bg flex items-center py-12 px-4 sm:px-6 lg:px-8">
+            <div className="max-w-xl mx-auto w-full relative z-10">
+                <div className="glass-panel p-8">
                     <div className="flex justify-center mb-6">
-                        <div className="w-20 h-20 bg-gradient-to-br from-green-500 to-green-700 rounded-full flex items-center justify-center">
+                        <div className="w-20 h-20 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-full flex items-center justify-center">
                             <svg
                                 className="w-10 h-10 text-white"
                                 fill="none"
@@ -42,28 +42,30 @@ function SuccessScreenPage({ sessionData }: SuccessScreenPageProps) {
                     </div>
 
                     <div className="text-center mb-6">
-                        <h1 className="text-3xl font-extrabold gradient-text">Session Created!</h1>
-                        <p className="mt-3 text-gray-600">
+                        <h1 className="text-3xl font-extrabold glass-text">Session Created!</h1>
+                        <p className="mt-3 text-gray-600 dark:text-gray-300">
                             Your personalization session for{' '}
-                            <span className="font-semibold text-gray-900">
+                            <span className="font-semibold text-gray-900 dark:text-white">
                                 {sessionData.productSku}
                             </span>{' '}
                             is ready
                         </p>
                     </div>
 
-                    <div className="alert alert-success mb-6">
+                    <div className="glass-alert-success">
                         <strong className="block">Success!</strong>
                         <span>A confirmation email has been sent to {sessionData.email}</span>
                     </div>
 
                     <div className="mb-6">
-                        <p className="text-sm font-semibold text-gray-700 mb-3">
+                        <p className="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-3">
                             Your Personalization Link:
                         </p>
 
-                        <div className="bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg p-4 mb-4">
-                            <code className="text-sm text-primary-600 break-all">{link}</code>
+                        <div className="bg-white/30 dark:bg-white/5 border-2 border-dashed border-white/50 dark:border-white/10 rounded-lg p-4 mb-4">
+                            <code className="text-sm text-cyan-700 dark:text-cyan-300 break-all">
+                                {link}
+                            </code>
                         </div>
 
                         <div className="mb-4">
@@ -74,7 +76,7 @@ function SuccessScreenPage({ sessionData }: SuccessScreenPageProps) {
                             onClick={() =>
                                 navigate(`/personalize-now?token=${sessionData.jwtToken}`)
                             }
-                            className="btn-primary w-full"
+                            className="glass-btn-primary w-full"
                         >
                             Personalize Now
                         </button>
@@ -83,7 +85,7 @@ function SuccessScreenPage({ sessionData }: SuccessScreenPageProps) {
                     <div className="text-center">
                         <button
                             onClick={() => navigate('/personalise')}
-                            className="text-gray-500 hover:text-gray-700 text-sm font-medium transition-colors"
+                            className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 text-sm font-medium transition-colors"
                         >
                             ← Create another session
                         </button>
