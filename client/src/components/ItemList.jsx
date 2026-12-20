@@ -1,8 +1,9 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchItems } from '../features/items/itemsSlice';
 import axios from 'axios';
 import AuthContext from './context/AuthContext';
+import ConfirmDialog from './ConfirmDialog';
 
 function ItemList({ setCurrentItem }) {
     const dispatch = useDispatch();
@@ -10,6 +11,7 @@ function ItemList({ setCurrentItem }) {
     const itemStatus = useSelector((state) => state.items.status);
     const error = useSelector((state) => state.items.error);
     const { user, loading, accessToken, authInitializing } = useContext(AuthContext);
+    const [itemPendingDelete, setItemPendingDelete] = useState(null);
 
     useEffect(() => {
         // Wait for the post-reload token refresh (see AuthContext) to settle
@@ -46,6 +48,8 @@ function ItemList({ setCurrentItem }) {
             dispatch(fetchItems(accessToken)); // Refresh the list after deletion
         } catch (error) {
             console.error('Error deleting item:', error);
+        } finally {
+            setItemPendingDelete(null);
         }
     };
 
@@ -92,7 +96,7 @@ function ItemList({ setCurrentItem }) {
                                     </svg>
                                 </button>
                                 <button
-                                    onClick={() => handleDelete(item._id)}
+                                    onClick={() => setItemPendingDelete(item)}
                                     aria-label="Delete item"
                                     title="Delete"
                                     className="p-2 rounded-lg bg-rose-500/90 hover:bg-rose-500 text-white transition-all duration-200"
@@ -117,6 +121,16 @@ function ItemList({ setCurrentItem }) {
                 </ul>
             )}
             {itemStatus === 'failed' && <div className="glass-alert-error">{error}</div>}
+
+            {itemPendingDelete && (
+                <ConfirmDialog
+                    title="Delete Item"
+                    message={`Are you sure you want to delete "${itemPendingDelete.name}"? This can't be undone.`}
+                    confirmLabel="Yes, Delete"
+                    onConfirm={() => handleDelete(itemPendingDelete._id)}
+                    onCancel={() => setItemPendingDelete(null)}
+                />
+            )}
         </div>
     );
 }
