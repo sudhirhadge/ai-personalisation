@@ -1,8 +1,10 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import AuthContext from './context/AuthContext';
+import ConfirmDialog from './ConfirmDialog';
 
 function UserInfo() {
     const { user, loading, logout } = useContext(AuthContext);
+    const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
 
     if (loading) {
         return (
@@ -28,10 +30,23 @@ function UserInfo() {
             </div>
             <button
                 className="bg-rose-500/90 hover:bg-rose-500 text-white font-semibold py-2 px-4 rounded-xl transition-all duration-200"
-                onClick={async () => await logout()}
+                onClick={() => setIsLogoutConfirmOpen(true)}
             >
                 Logout
             </button>
+
+            {isLogoutConfirmOpen && (
+                <ConfirmDialog
+                    title="Logout"
+                    message="Are you sure you want to logout?"
+                    confirmLabel="Yes, Logout"
+                    onConfirm={async () => {
+                        setIsLogoutConfirmOpen(false);
+                        await logout();
+                    }}
+                    onCancel={() => setIsLogoutConfirmOpen(false)}
+                />
+            )}
         </div>
     );
 }

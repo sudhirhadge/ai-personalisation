@@ -67,6 +67,7 @@ A pre-commit hook (husky + lint-staged) auto-runs eslint --fix + prettier --writ
 - **TypeScript for new frontend code**; legacy `.jsx` stays as-is (`allowJs: true` lets them coexist).
 - **Commits are phase-wise, one concern per commit**, `type: short description` (`feat:`, `fix:`, `chore:`), e.g. `feat: add public wrapper-templates endpoint + static asset serving`. Prefer several small, buildable-at-each-step commits over one large one — this repo's history is meant to be readable/bisectable later, not just a snapshot of the final diff.
 - Before running anything that could discard uncommitted work, check `git status` first.
+- **Never add a `Co-Authored-By: Claude ...` trailer to commit messages** in this repo, regardless of default tooling behavior.
 
 ## Environment setup
 

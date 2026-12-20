@@ -1,18 +1,17 @@
 import { useContext, useState } from 'react';
-import { useDispatch } from 'react-redux';
 import AuthContext from '../components/context/AuthContext';
-import { fetchItems } from '../features/items/itemsSlice';
 
 function Login() {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
-    const { user, login, error, logout, accessToken } = useContext(AuthContext);
-    const dispatch = useDispatch();
+    const { user, login, error, logout } = useContext(AuthContext);
     const handleLogin = async (e) => {
         e.preventDefault();
         await login(username, password);
-        // refresh user item List
-        dispatch(fetchItems(accessToken));
+        // ItemList's own effect picks up the fresh accessToken from context
+        // and fetches items reactively once it actually arrives - dispatching
+        // here used the accessToken value from this render's closure, which
+        // is still the pre-login null, firing a doomed "Bearer null" request.
     };
 
     if (user) {
