@@ -18,7 +18,7 @@ function CopyLinkButton({ link }: CopyLinkButtonProps) {
     };
 
     return (
-        <button type="button" className="btn-secondary" onClick={handleCopy}>
+        <button type="button" className="glass-btn-secondary" onClick={handleCopy}>
             {copied ? 'Copied!' : 'Copy link'}
         </button>
     );

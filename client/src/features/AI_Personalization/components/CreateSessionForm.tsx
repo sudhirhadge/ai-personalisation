@@ -30,7 +30,10 @@ function CreateSessionForm({ onSubmit, isLoading, error }: CreateSessionFormProp
     const [skuPath, setSkuPath] = useState<SkuPath>('template');
     const [selectedTemplateSku, setSelectedTemplateSku] = useState<string | null>(null);
     const [manualSku, setManualSku] = useState('');
-    const [validationErrors, setValidationErrors] = useState<{ email?: string; productSku?: string }>({});
+    const [validationErrors, setValidationErrors] = useState<{
+        email?: string;
+        productSku?: string;
+    }>({});
 
     const productSku = skuPath === 'template' ? selectedTemplateSku : manualSku.trim();
 
@@ -43,7 +46,9 @@ function CreateSessionForm({ onSubmit, isLoading, error }: CreateSessionFormProp
         }
         if (!productSku) {
             errors.productSku =
-                skuPath === 'template' ? 'Please select a wrapper template' : 'Product SKU is required';
+                skuPath === 'template'
+                    ? 'Please select a wrapper template'
+                    : 'Product SKU is required';
         }
         setValidationErrors(errors);
         return Object.keys(errors).length === 0;
@@ -57,16 +62,19 @@ function CreateSessionForm({ onSubmit, isLoading, error }: CreateSessionFormProp
 
     return (
         <form onSubmit={handleSubmit}>
-            {error && <div className="alert alert-error">{error}</div>}
+            {error && <div className="glass-alert-error">{error}</div>}
 
             <div className="mb-6">
-                <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2">
+                <label
+                    htmlFor="email"
+                    className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2"
+                >
                     Email Address
                 </label>
                 <input
                     type="email"
                     id="email"
-                    className="input-field"
+                    className="glass-input"
                     placeholder="you@example.com"
                     value={email}
                     onChange={(e) => {
@@ -84,8 +92,10 @@ function CreateSessionForm({ onSubmit, isLoading, error }: CreateSessionFormProp
                 <div className="flex items-center gap-4 mb-3">
                     <button
                         type="button"
-                        className={`text-sm font-semibold pb-1 border-b-2 ${
-                            skuPath === 'template' ? 'border-primary-600 text-primary-700' : 'border-transparent text-gray-400'
+                        className={`text-sm font-semibold pb-1 border-b-2 transition-colors ${
+                            skuPath === 'template'
+                                ? 'border-cyan-600 text-cyan-700 dark:text-cyan-300'
+                                : 'border-transparent text-gray-400 dark:text-gray-500'
                         }`}
                         onClick={() => setSkuPath('template')}
                     >
@@ -93,8 +103,10 @@ function CreateSessionForm({ onSubmit, isLoading, error }: CreateSessionFormProp
                     </button>
                     <button
                         type="button"
-                        className={`text-sm font-semibold pb-1 border-b-2 ${
-                            skuPath === 'manual' ? 'border-primary-600 text-primary-700' : 'border-transparent text-gray-400'
+                        className={`text-sm font-semibold pb-1 border-b-2 transition-colors ${
+                            skuPath === 'manual'
+                                ? 'border-cyan-600 text-cyan-700 dark:text-cyan-300'
+                                : 'border-transparent text-gray-400 dark:text-gray-500'
                         }`}
                         onClick={() => setSkuPath('manual')}
                     >
@@ -104,7 +116,9 @@ function CreateSessionForm({ onSubmit, isLoading, error }: CreateSessionFormProp
 
                 {skuPath === 'template' ? (
                     templatesLoading ? (
-                        <p className="text-sm text-gray-500">Loading templates...</p>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                            Loading templates...
+                        </p>
                     ) : (
                         <WrapperTemplatePicker
                             templates={templates || []}
@@ -118,7 +132,7 @@ function CreateSessionForm({ onSubmit, isLoading, error }: CreateSessionFormProp
                 ) : (
                     <input
                         type="text"
-                        className="input-field"
+                        className="glass-input"
                         placeholder="e.g., TSHIRT-BLUE-M"
                         value={manualSku}
                         onChange={(e) => {
@@ -133,7 +147,7 @@ function CreateSessionForm({ onSubmit, isLoading, error }: CreateSessionFormProp
                 )}
             </div>
 
-            <button type="submit" className="btn-primary w-full" disabled={isLoading}>
+            <button type="submit" className="glass-btn-primary w-full" disabled={isLoading}>
                 {isLoading ? 'Creating Session...' : 'Create Personalization Session'}
             </button>
         </form>

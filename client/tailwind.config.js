@@ -1,18 +1,15 @@
-
 /**
  * Tailwind Configuration
- * 
+ *
  * Architectural Decision:
  * - Content array specifies where Tailwind should look for class names
  * - Includes all JSX files for proper tree-shaking
  * - Presets ensure consistent theming
  */
-//  @type {import('tailwindcss').Config} 
+//  @type {import('tailwindcss').Config}
 export default {
-    content: [
-        "./index.html",
-        "./src/**/*.{js,ts,jsx,tsx}",
-    ],
+    darkMode: 'class',
+    content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
     theme: {
         extend: {
             colors: {
@@ -30,9 +27,16 @@ export default {
                 },
             },
             fontFamily: {
-                sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                sans: [
+                    'Inter',
+                    '-apple-system',
+                    'BlinkMacSystemFont',
+                    'Segoe UI',
+                    'Roboto',
+                    'sans-serif',
+                ],
             },
         },
     },
     plugins: [],
-}
+};

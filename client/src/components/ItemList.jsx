@@ -21,11 +21,19 @@ function ItemList({ setCurrentItem }) {
     }, [authInitializing, itemStatus, dispatch, accessToken]);
 
     if (loading || authInitializing) {
-        return <div>Loading user information...</div>;
+        return (
+            <div className="text-gray-600 dark:text-gray-300 text-sm">
+                Loading user information...
+            </div>
+        );
     }
 
     if (!user) {
-        return <div>Please log in to view your todo list.</div>;
+        return (
+            <div className="text-gray-600 dark:text-gray-300 text-sm">
+                Please log in to view your todo list.
+            </div>
+        );
     }
 
     const handleDelete = async (id) => {
@@ -43,20 +51,44 @@ function ItemList({ setCurrentItem }) {
 
     return (
         <div>
-            <h2>Items</h2>
-            {itemStatus === 'loading' && <div>Loading...</div>}
+            <h2 className="text-lg font-medium mb-3 text-gray-800 dark:text-gray-100">Items</h2>
+            {itemStatus === 'loading' && (
+                <div className="text-gray-600 dark:text-gray-300 text-sm">Loading...</div>
+            )}
             {itemStatus === 'succeeded' && (
-                <ul>
+                <ul className="space-y-3">
                     {items.map((item) => (
-                        <li key={item._id}>
-                            {item.name}: {item.description}
-                            <button onClick={() => handleDelete(item._id)}>Delete</button>
-                            <button onClick={() => setCurrentItem(item)}>Update</button>
+                        <li
+                            key={item._id}
+                            className="glass-row flex items-center justify-between gap-4 px-4 py-3"
+                        >
+                            <div>
+                                <p className="font-medium text-gray-900 dark:text-white">
+                                    {item.name}
+                                </p>
+                                <p className="text-sm text-gray-600 dark:text-gray-300">
+                                    {item.description}
+                                </p>
+                            </div>
+                            <div className="flex gap-2 shrink-0">
+                                <button
+                                    onClick={() => setCurrentItem(item)}
+                                    className="px-3 py-1.5 text-sm rounded-lg bg-white/50 dark:bg-white/10 border border-white/60 dark:border-white/10 text-cyan-800 dark:text-cyan-200 hover:bg-white/70 dark:hover:bg-white/20 transition-all duration-200"
+                                >
+                                    Update
+                                </button>
+                                <button
+                                    onClick={() => handleDelete(item._id)}
+                                    className="px-3 py-1.5 text-sm rounded-lg bg-rose-500/90 hover:bg-rose-500 text-white transition-all duration-200"
+                                >
+                                    Delete
+                                </button>
+                            </div>
                         </li>
                     ))}
                 </ul>
             )}
-            {itemStatus === 'failed' && <div>{error}</div>}
+            {itemStatus === 'failed' && <div className="glass-alert-error">{error}</div>}
         </div>
     );
 }

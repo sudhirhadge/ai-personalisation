@@ -3,58 +3,57 @@ import axios from 'axios';
 import AuthContext from './context/AuthContext';
 
 function Register() {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState(null)
-  const { user, login } = useContext(AuthContext);
+    const [username, setUsername] = useState('');
+    const [password, setPassword] = useState('');
+    const [error, setError] = useState(null);
+    const { user, login } = useContext(AuthContext);
 
-  if (user) {
-    return null
-  }
-
-  const handleRegister = async (e) => {
-    e.preventDefault();
-    try {
-      await axios.post(`${import.meta.env.VITE_API_URL}/users/register`, { username, password });
-
-      // ✅ auto login after register
-      await login(username, password);
-
-      setError("");
-    } catch (error) {
-      setError(error.message);
+    if (user) {
+        return null;
     }
-  };
 
-  return (
-    <form onSubmit={handleRegister} className="space-y-4">
-      <input
-        className="w-full border border-gray-300 dark:border-gray-700 px-3 py-2 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
-        type="text"
-        placeholder="Username"
-        value={username}
-        onChange={(e) => setUsername(e.target.value)}
-      />
+    const handleRegister = async (e) => {
+        e.preventDefault();
+        try {
+            await axios.post(`${import.meta.env.VITE_API_URL}/users/register`, {
+                username,
+                password,
+            });
 
-      <input
-        className="w-full border border-gray-300 dark:border-gray-700 px-3 py-2 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
-        type="password"
-        placeholder="Password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
+            // ✅ auto login after register
+            await login(username, password);
 
-      {error && (
-        <div className="bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-300 text-sm p-2 rounded">
-          {error}
-        </div>
-      )}
+            setError('');
+        } catch (error) {
+            setError(error.message);
+        }
+    };
 
-      <button className="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded-md">
-        Register
-      </button>
-    </form>
-  );
+    return (
+        <form onSubmit={handleRegister} className="space-y-4">
+            <input
+                className="glass-input"
+                type="text"
+                placeholder="Username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+            />
+
+            <input
+                className="glass-input"
+                type="password"
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+            />
+
+            {error && <div className="glass-alert-error !mb-0 text-sm">{error}</div>}
+
+            <button className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-semibold py-3 px-6 rounded-xl shadow-md shadow-cyan-900/20 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
+                Register
+            </button>
+        </form>
+    );
 }
 
 export default Register;
