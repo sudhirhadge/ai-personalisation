@@ -5,6 +5,7 @@ import { store } from './store';
 
 import { AuthProvider } from './components/context/AuthContext';
 import AppContent from './AppContent';
+import SiteHeader from './components/SiteHeader';
 
 import './index.css';
 import PersonaliseApp from './PersonaliseApp';
@@ -19,6 +20,7 @@ function App() {
         <Provider store={store}>
             <AuthProvider>
                 <Router>
+                    <SiteHeader />
                     <Routes>
                         <Route path="/" element={<HomePage />} />
                     </Routes>
