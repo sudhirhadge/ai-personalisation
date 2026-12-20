@@ -76,10 +76,21 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
-    const logout = () => {
-        // localStorage.removeItem('token');
-        setUser(null);
-        setAccessToken(null);
+    const logout = async () => {
+        try {
+            await axios.post(
+                `${import.meta.env.VITE_API_URL}/users/logout`,
+                {},
+                { withCredentials: true }
+            );
+        } catch (error) {
+            console.error('Error logging out:', error);
+        } finally {
+            // clear local state even if the request failed, so the UI doesn't
+            // get stuck looking logged-in on a flaky connection
+            setUser(null);
+            setAccessToken(null);
+        }
     };
 
     return (
