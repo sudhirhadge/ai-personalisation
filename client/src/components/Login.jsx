@@ -19,7 +19,7 @@ function Login() {
         return (
             <button
                 className="w-full bg-rose-500/90 hover:bg-rose-500 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200"
-                onClick={() => logout()}
+                onClick={async () => await logout()}
             >
                 Logout
             </button>
