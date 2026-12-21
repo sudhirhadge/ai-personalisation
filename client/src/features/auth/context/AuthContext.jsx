@@ -1,5 +1,6 @@
 import React, { createContext, useState, useEffect } from 'react';
 import axios from 'axios';
+import { useToast } from '../../../shared/context/ToastContext';
 
 const AuthContext = createContext();
 
@@ -14,6 +15,7 @@ export const AuthProvider = ({ children }) => {
     // (e.g. ItemList's items fetch) can wait for the *real* token instead of
     // racing it with null on first render.
     const [authInitializing, setAuthInitializing] = useState(true);
+    const { showToast } = useToast();
 
     useEffect(() => {
         fetch(`${import.meta.env.VITE_API_URL}/users/refresh`, {
@@ -65,9 +67,7 @@ export const AuthProvider = ({ children }) => {
                 }
             );
             const token = response.data.accessToken;
-            console.log('token response', response);
-            alert(response.data.message); // Show the message from the server in an alert
-            // localStorage.setItem('token', token);
+            showToast(response.data.message);
             setAccessToken(token);
             const userResponse = await axios.get(`${import.meta.env.VITE_API_URL}/users/me`, {
                 headers: {

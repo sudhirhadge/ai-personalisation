@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 
 function Modal({ title, onClose, children }) {
     useEffect(() => {
@@ -9,7 +10,13 @@ function Modal({ title, onClose, children }) {
         return () => document.removeEventListener('keydown', handleKeyDown);
     }, [onClose]);
 
-    return (
+    // Portaled straight to <body>: a `glass-panel` ancestor's backdrop-blur
+    // (a CSS backdrop-filter) makes it a containing block for `position:
+    // fixed` descendants, so a modal opened from inside one (e.g. the
+    // logout/delete confirmations, nested in the User Access/Manage Items
+    // panels) would otherwise be clipped to that panel's box instead of
+    // the real viewport.
+    return createPortal(
         <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4"
             onClick={onClose}
@@ -42,7 +49,8 @@ function Modal({ title, onClose, children }) {
                 </div>
                 {children}
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }
 
