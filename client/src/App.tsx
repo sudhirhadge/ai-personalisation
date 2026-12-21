@@ -1,19 +1,13 @@
-import { useState } from 'react';
 import { Provider } from 'react-redux';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import { store } from './store';
 
 import { AuthProvider } from './features/auth/context/AuthContext';
-import AppContent from './AppContent';
+import DashboardPage from './pages/DashboardPage';
 import SiteHeader from './SiteHeader';
 
 import './index.css';
-import PersonaliseApp from './PersonaliseApp';
-
-function HomePage() {
-    const [currentItem, setCurrentItem] = useState(null);
-    return <AppContent currentItem={currentItem} setCurrentItem={setCurrentItem} />;
-}
+import AIPersonalizationRoutes from './features/AI_Personalization/routes';
 
 function App() {
     return (
@@ -22,9 +16,9 @@ function App() {
                 <Router>
                     <SiteHeader />
                     <Routes>
-                        <Route path="/" element={<HomePage />} />
+                        <Route path="/" element={<DashboardPage />} />
                     </Routes>
-                    <PersonaliseApp />
+                    <AIPersonalizationRoutes />
                 </Router>
             </AuthProvider>
         </Provider>
