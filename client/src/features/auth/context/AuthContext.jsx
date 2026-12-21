@@ -31,6 +31,12 @@ export const AuthProvider = ({ children }) => {
     useEffect(() => {
         const fetchUser = async () => {
             const token = accessToken; // Get the token from state
+            // Reset to true before each fetch (not just on initial mount) so
+            // consumers can tell "still confirming the user" apart from
+            // "confirmed logged out" every time accessToken changes, not just
+            // once - otherwise this flips false after the very first no-token
+            // tick and never reflects the real /users/me fetch that follows.
+            setLoading(true);
             if (token) {
                 try {
                     const response = await axios.get(`${import.meta.env.VITE_API_URL}/users/me`, {

@@ -1,17 +1,17 @@
 /**
  * AI Personalization feature routes.
  *
- * Mounted alongside the legacy AppContent homepage by App.tsx, which owns the
+ * Mounted alongside the legacy DashboardPage homepage by App.tsx, which owns the
  * single top-level Router. These paths are absolute (not nested under a
  * parent Route) so that /personalize-now stays unprefixed — it's the public
  * deep link embedded in session JWTs (see personalizationLink.ts) and must
  * not move.
  */
 import { Route, Routes } from 'react-router-dom';
-import CreateSessionPage from './features/AI_Personalization/pages/CreateSessionPage';
-import PersonalizeNowPage from './features/AI_Personalization/pages/PersonalizeNowPage';
+import CreateSessionPage from './pages/CreateSessionPage';
+import PersonalizeNowPage from './pages/PersonalizeNowPage';
 
-function PersonaliseApp() {
+function AIPersonalizationRoutes() {
     return (
         <Routes>
             <Route path="/personalise" element={<CreateSessionPage />} />
@@ -20,4 +20,4 @@ function PersonaliseApp() {
     );
 }
 
-export default PersonaliseApp;
+export default AIPersonalizationRoutes;
