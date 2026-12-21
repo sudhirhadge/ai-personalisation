@@ -18,7 +18,19 @@ const itemsSlice = createSlice({
         status: 'idle',
         error: null,
     },
-    reducers: {},
+    reducers: {
+        // Synchronous, optimistic toggle: a controlled checkbox snaps back to
+        // its old value the instant React re-renders unless *something*
+        // updates state in the same tick as the click, so the server PUT
+        // (necessarily async) can't be the only thing driving it - this lets
+        // the checkbox flip immediately, before the network round-trip.
+        toggleCompletedLocally: (state, action) => {
+            const item = state.items.find((i) => i._id === action.payload);
+            if (item) {
+                item.completed = !item.completed;
+            }
+        },
+    },
     extraReducers: (builder) => {
         builder
             .addCase(fetchItems.pending, (state) => {
@@ -35,4 +47,5 @@ const itemsSlice = createSlice({
     },
 });
 
+export const { toggleCompletedLocally } = itemsSlice.actions;
 export default itemsSlice.reducer;
