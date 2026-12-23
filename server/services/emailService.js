@@ -1,7 +1,7 @@
 /**
  * Email Service
  * Business logic for sending emails
- * 
+ *
  * Architectural Decision:
  * - ALWAYS send emails in both dev and production
  * - Development uses Ethereal Email (fake SMTP for testing)
@@ -38,7 +38,9 @@ class EmailService {
                 console.log('📧 EMAIL SENT SUCCESSFULLY');
                 console.log('='.repeat(60));
                 console.log(`To: ${session.email}`);
-                console.log(`Product SKU: ${session.productSku}`);
+                if (session.productSku) {
+                    console.log(`Product SKU: ${session.productSku}`);
+                }
                 console.log(`\n✨ PERSONALIZATION LINK (also in email):`);
                 console.log(`🔗 ${session.personalizationLink}`);
                 console.log(`\n📨 Email Message ID: ${result.messageId}`);

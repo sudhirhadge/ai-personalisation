@@ -1,6 +1,6 @@
 /**
  * Email Provider Abstraction
- * 
+ *
  * Architectural Decision:
  * - Strategy pattern for email providers (Nodemailer, SendGrid, Resend, etc.)
  * - Allows easy swapping of email providers without changing business logic
@@ -37,17 +37,23 @@ class NodemailerEmailProvider extends EmailProvider {
             host: config.email.host,
             port: config.email.port,
             secure: config.email.secure,
-            auth: config.email.user && config.email.password ? {
-                user: config.email.user,
-                pass: config.email.password,
-            } : undefined,
+            auth:
+                config.email.user && config.email.password
+                    ? {
+                          user: config.email.user,
+                          pass: config.email.password,
+                      }
+                    : undefined,
         });
 
         // Verify transporter configuration (only in development)
         if (config.nodeEnv === 'development') {
             this.transporter.verify((error, success) => {
                 if (error) {
-                    console.warn('Email transporter verification failed (this is OK in dev):', error.message);
+                    console.warn(
+                        'Email transporter verification failed (this is OK in dev):',
+                        error.message
+                    );
                     console.warn('Email functionality will be disabled until SMTP is configured');
                 } else {
                     console.log('Email transporter is ready to send emails');
@@ -63,7 +69,9 @@ class NodemailerEmailProvider extends EmailProvider {
         const mailOptions = {
             from: config.email.from,
             to,
-            subject: `Your AI Personalization Session for ${productSku}`,
+            subject: productSku
+                ? `Your AI Personalization Session for ${productSku}`
+                : 'Your AI Personalization Session is Ready',
             html: this._buildEmailHtml(email, productSku, personalizationLink),
         };
 
@@ -101,8 +109,8 @@ class NodemailerEmailProvider extends EmailProvider {
           </div>
           <div class="content">
             <p>Hello ${email},</p>
-            <p>Your personalization session for <strong>${productSku}</strong> has been created successfully!</p>
-            <p>Click the button below to personalize your product now:</p>
+            <p>${productSku ? `Your personalization session for <strong>${productSku}</strong> has been created successfully!` : 'Your AI generation session has been created successfully!'}</p>
+            <p>Click the button below to continue:</p>
             <p style="text-align: center;">
               <a href="${link}" class="button">Personalize Now</a>
             </p>
@@ -123,4 +131,4 @@ class NodemailerEmailProvider extends EmailProvider {
 module.exports = {
     EmailProvider,
     NodemailerEmailProvider,
-}; 
+};

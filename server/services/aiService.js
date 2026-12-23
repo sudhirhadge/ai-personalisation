@@ -1,13 +1,13 @@
 /**
  * AI Service
  * Handles AI image generation using Hugging Face Inference API
- * 
+ *
  * Architectural Decision:
  * - Service layer handles AI business logic
  * - Uses Hugging Face free tier (30k tokens/month)
  * - Prompt generation: product SKU + user input
  * - Returns generated image URL for storage
-*/
+ */
 const { HfInference, InferenceClient } = require('@huggingface/inference');
 const storageService = require('./storageService');
 const config = require('../config');
@@ -16,7 +16,6 @@ const path = require('path');
 
 const imageCompositeService = require('./imageCompositeService');
 const blackForestLabsService = require('./blackForestLabsService');
-
 
 // Initialize Hugging Face (free API key)
 const hf = new HfInference(config.huggingfaceApiKey);
@@ -30,7 +29,9 @@ class AIService {
      * @returns {string} Enhanced prompt for AI
      */
     generatePrompt(productSku, userPrompt) {
-        const basePrompt = `Create a personalized AI-generated image featuring ${productSku}. `;
+        const basePrompt = productSku
+            ? `Create a personalized AI-generated image featuring ${productSku}. `
+            : 'Create an AI-generated image. ';
         const userEnhancement = userPrompt ? `User vision: ${userPrompt}. ` : '';
         const styleGuidance = 'High quality, professional, vibrant colors, detailed rendering.';
 
@@ -42,9 +43,7 @@ class AIService {
             ? `Transform the uploaded image into a ${productSku} style. `
             : '';
 
-        const userEnhancement = userPrompt
-            ? `${userPrompt}. `
-            : '';
+        const userEnhancement = userPrompt ? `${userPrompt}. ` : '';
 
         const styleGuidance =
             'Preserve the original subject identity, facial features, pose, and composition. High quality, detailed rendering, vibrant colors.';
@@ -52,12 +51,12 @@ class AIService {
         return `${transformation}${userEnhancement}${styleGuidance}`;
     }
     /**
-        * Shared error translation for HF inference calls.
-        * Keeps "busy/timeout" detection in one place instead of duplicated per method.
-        * @param {Error} error - Raw error from the HF call
-        * @param {string} context - Label for logging (e.g. 'text-to-image', 'image-to-image')
-        * @throws {Error} Normalized error
-        */
+     * Shared error translation for HF inference calls.
+     * Keeps "busy/timeout" detection in one place instead of duplicated per method.
+     * @param {Error} error - Raw error from the HF call
+     * @param {string} context - Label for logging (e.g. 'text-to-image', 'image-to-image')
+     * @throws {Error} Normalized error
+     */
     _handleInferenceError(error, context) {
         console.error(`AI ${context} generation error:`, error);
         // Handle specific Hugging Face errors
@@ -69,10 +68,10 @@ class AIService {
     }
 
     /**
-    * Convert an HF inference result (Blob-like) into base64.
-    * @param {Blob} imageBuffer - Result from hf.textToImage / inference.imageToImage
-    * @returns {Promise<string>} base64-encoded image data
-    */
+     * Convert an HF inference result (Blob-like) into base64.
+     * @param {Blob} imageBuffer - Result from hf.textToImage / inference.imageToImage
+     * @returns {Promise<string>} base64-encoded image data
+     */
     async _toBase64(imageBuffer) {
         const arrayBuffer = await imageBuffer.arrayBuffer();
         const buffer = Buffer.from(arrayBuffer);
@@ -88,16 +87,21 @@ class AIService {
      * @returns {Promise<{imageData: string, mimeType: string}>}
      */
     async _getBypassPlaceholderImage() {
-        const placeholderPath = path.join(process.cwd(), 'assets', 'wrappers', 'placeholder-wrapper-mockup.png');
+        const placeholderPath = path.join(
+            process.cwd(),
+            'assets',
+            'wrappers',
+            'placeholder-wrapper-mockup.png'
+        );
         const buffer = fs.readFileSync(placeholderPath);
         return { imageData: buffer.toString('base64'), mimeType: 'image/png' };
     }
 
     /**
-        * Generate image using Hugging Face Stable Diffusion XL
-        * @param {string} prompt - AI prompt
-        * @returns {Promise<Object>} Generated image data
-        */
+     * Generate image using Hugging Face Stable Diffusion XL
+     * @param {string} prompt - AI prompt
+     * @returns {Promise<Object>} Generated image data
+     */
     async generateImage(prompt) {
         try {
             console.log('🎨 Generating image with prompt:', prompt);
@@ -126,14 +130,19 @@ class AIService {
     }
 
     /**
-    * Generate image-to-image transformation using FLUX.1 Kontext
-    * This method is used for all three servies: image-to-image, wrapper composite, and multi-reference composite via AI.
-    * @param {string} prompt - AI prompt
-    * @param {string} originalImageUrl - URL of the uploaded source image
-    * @returns {Promise<Object>} Generated image data
-    */
+     * Generate image-to-image transformation using FLUX.1 Kontext
+     * This method is used for all three servies: image-to-image, wrapper composite, and multi-reference composite via AI.
+     * @param {string} prompt - AI prompt
+     * @param {string} originalImageUrl - URL of the uploaded source image
+     * @returns {Promise<Object>} Generated image data
+     */
     async generateImageToImage(prompt, originalImageUrl) {
-        console.log('Generating image-to-image with prompt:', prompt, 'and original image URL:', originalImageUrl);
+        console.log(
+            'Generating image-to-image with prompt:',
+            prompt,
+            'and original image URL:',
+            originalImageUrl
+        );
         try {
             const imageResponse = await fetch(originalImageUrl);
             const imageBlob = await imageResponse.blob();
@@ -151,9 +160,11 @@ class AIService {
                 // data: imageBlob,
                 // model: "timbrooks/instruct-pix2pix",
                 inputs: imageBlob,
-                model: "black-forest-labs/FLUX.1-Kontext-dev",
+                model: 'black-forest-labs/FLUX.1-Kontext-dev',
                 parameters: {
-                    prompt: prompt || "Enhance the image with high quality, professional, vibrant colors, detailed rendering. Cartoon style, realistic lighting, cinematic composition, ultra-detailed textures, 8k resolution.",
+                    prompt:
+                        prompt ||
+                        'Enhance the image with high quality, professional, vibrant colors, detailed rendering. Cartoon style, realistic lighting, cinematic composition, ultra-detailed textures, 8k resolution.',
                 },
             });
 
@@ -170,16 +181,15 @@ class AIService {
         }
     }
 
-
     /**
-       * Shared workflow: generate -> upload -> shape response.
-       * Both processGeneration and processImageToImageGeneration follow this
-       * identical pattern, differing only in how the prompt and image are produced.
-       * @param {string} sessionId - MongoDB session ID
-       * @param {string} prompt - Already-built AI prompt
-       * @param {Function} generateFn - Async fn returning the AI result (no args; caller binds them)
-       * @returns {Promise<Object>} Job result
-       */
+     * Shared workflow: generate -> upload -> shape response.
+     * Both processGeneration and processImageToImageGeneration follow this
+     * identical pattern, differing only in how the prompt and image are produced.
+     * @param {string} sessionId - MongoDB session ID
+     * @param {string} prompt - Already-built AI prompt
+     * @param {Function} generateFn - Async fn returning the AI result (no args; caller binds them)
+     * @returns {Promise<Object>} Job result
+     */
     async _processAndUpload(sessionId, prompt, generateFn) {
         try {
             // 2. Generate image
@@ -195,7 +205,11 @@ class AIService {
                 mimetype: aiResult.mimeType,
             };
             // Upload to storage (you may need to modify storageService for base64)
-            const uploadResult = await this.uploadGeneratedImage(mockFile, aiResult.imageData, sessionId);
+            const uploadResult = await this.uploadGeneratedImage(
+                mockFile,
+                aiResult.imageData,
+                sessionId
+            );
 
             return {
                 success: true,
@@ -243,7 +257,9 @@ class AIService {
     async processImageToImageGeneration(sessionId, productSku, userPrompt, originalImageUrl) {
         // 1. Generate enhanced prompt
         const prompt = this.generateImageToImagePrompt(productSku, userPrompt);
-        return this._processAndUpload(sessionId, prompt, () => this.generateImageToImage(prompt, originalImageUrl));
+        return this._processAndUpload(sessionId, prompt, () =>
+            this.generateImageToImage(prompt, originalImageUrl)
+        );
     }
 
     /**
@@ -282,7 +298,6 @@ class AIService {
         }
     }
 
-
     /**
      * Full workflow: cartoonify the user's photo, then deterministically
      * composite it onto the unmodified product wrapper.
@@ -293,7 +308,7 @@ class AIService {
      * @returns {Promise<Object>} Job result
      */
 
-    // Main entry point for compositing 2 images. 
+    // Main entry point for compositing 2 images.
     /*
         Important notes before we wire this into a queue/controller
 
@@ -342,7 +357,6 @@ class AIService {
         }
     }
 
-
     // Inside the AIService class:
 
     /**
@@ -361,7 +375,7 @@ class AIService {
      * @param {string} originalImageUrl - user's uploaded photo (publicly reachable URL)
      * @param {string} wrapperImageUrl - product wrapper template (publicly reachable URL)
      * @returns {Promise<Object>} Job result
-    */
+     */
     // async processWrapperCompositeMultiRef(sessionId, productSku, originalImageUrl, wrapperImageUrl) {
     // ↑ wrapperImageUrl is no longer a parameter — it comes from productSku
     async processWrapperCompositeMultiRef(sessionId, productSku, originalImageUrl) {
@@ -420,7 +434,7 @@ be abused if the client controlled the value directly.
             // 3. Multi-reference composite via BFL: image 1 = wrapper, image 2 = cartoon face
             const multiRefPrompt =
                 'Apply the cartoon-style face from image 2 onto the printed label area ' +
-                'of the product in image 1, preserving the product\'s shape, color, and branding.';
+                "of the product in image 1, preserving the product's shape, color, and branding.";
 
             const finalBuffer = await blackForestLabsService.generateMultiReference(
                 multiRefPrompt,

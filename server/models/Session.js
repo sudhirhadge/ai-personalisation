@@ -1,7 +1,7 @@
 /**
  * Session Model
  * Stores personalization session data with TTL expiry
- * 
+ *
  * Architectural Decision:
  * - Using Mongoose schema with explicit types for data validation
  * - TTL index on createdAt ensures automatic cleanup after 7 days
@@ -10,83 +10,87 @@
  */
 const mongoose = require('mongoose');
 
-const sessionSchema = new mongoose.Schema({
-    email: {
-        type: String,
-        required: true,
-        trim: true,
-        lowercase: true,
-        index: true, // Fast lookup for GET /sessions/me
+const sessionSchema = new mongoose.Schema(
+    {
+        email: {
+            type: String,
+            required: true,
+            trim: true,
+            lowercase: true,
+            index: true, // Fast lookup for GET /sessions/me
+        },
+        productSku: {
+            type: String,
+            required: false,
+            default: null,
+            trim: true,
+        },
+        status: {
+            type: String,
+            enum: ['CREATED', 'UPLOADED', 'PROCESSING', 'DONE', 'FAILED'],
+            default: 'CREATED',
+        },
+        jwtToken: {
+            type: String,
+            required: true,
+            unique: true,
+            index: true, // Unique index for JWT token lookup
+        },
+        // Phase 2: Image upload fields
+        originalImageUrl: {
+            type: String,
+            default: null,
+        },
+        originalImageName: {
+            type: String,
+            default: null,
+        },
+        originalImageMimeType: {
+            type: String,
+            default: null,
+        },
+        originalImageSize: {
+            type: Number,
+            default: null,
+        },
+        originalImageUploadedAt: {
+            type: String,
+            default: null,
+        },
+        // Phase 3: AI processing fields
+        aiJobId: {
+            type: String,
+            default: null,
+        },
+        processedImageUrl: {
+            type: String,
+            default: null,
+        },
+        aiPrompt: {
+            type: String,
+            default: null,
+        },
+        aiResult: {
+            type: Object,
+            default: null,
+        },
+        aiProcessedAt: {
+            type: String,
+            default: null,
+        },
+        aiError: {
+            type: String,
+            default: null,
+        },
+        aiJobType: {
+            type: String,
+            default: null,
+        },
     },
-    productSku: {
-        type: String,
-        required: true,
-        trim: true,
-    },
-    status: {
-        type: String,
-        enum: ['CREATED', 'UPLOADED', 'PROCESSING', 'DONE', 'FAILED'],
-        default: 'CREATED',
-    },
-    jwtToken: {
-        type: String,
-        required: true,
-        unique: true,
-        index: true, // Unique index for JWT token lookup
-    },
-    // Phase 2: Image upload fields
-    originalImageUrl: {
-        type: String,
-        default: null,
-    },
-    originalImageName: {
-        type: String,
-        default: null,
-    },
-    originalImageMimeType: {
-        type: String,
-        default: null,
-    },
-    originalImageSize: {
-        type: Number,
-        default: null,
-    },
-    originalImageUploadedAt: {
-        type: String,
-        default: null,
-    },
-    // Phase 3: AI processing fields
-    aiJobId: {
-        type: String,
-        default: null,
-    },
-    processedImageUrl: {
-        type: String,
-        default: null,
-    },
-    aiPrompt: {
-        type: String,
-        default: null,
-    },
-    aiResult: {
-        type: Object,
-        default: null,
-    },
-    aiProcessedAt: {
-        type: String,
-        default: null,
-    },
-    aiError: {
-        type: String,
-        default: null,
-    },
-    aiJobType: {
-        type: String,
-        default: null
+    {
+        timestamps: true, // Adds createdAt and updatedAt automatically
     }
-}, {
-    timestamps: true, // Adds createdAt and updatedAt automatically
-});
+);
 
 // TTL index: automatically delete documents 7 days after creation
 // 7 days = 7 * 24 * 60 * 60 = 604800 seconds

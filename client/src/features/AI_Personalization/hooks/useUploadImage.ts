@@ -1,8 +1,9 @@
 /**
- * Uploading is mode-independent — every generation mode requires an
- * UPLOADED session first (server/controllers/aiController.js gates on
- * session.status === 'UPLOADED' regardless of mode), so this hook has no
- * knowledge of which mode will be used afterward.
+ * Uploading is mode-independent — this hook has no knowledge of which mode
+ * will be used afterward. Most modes require an UPLOADED session before
+ * generating (server/controllers/aiController.js gates on
+ * session.status === 'UPLOADED' when the mode's jobType.requiresOriginalImage
+ * is true); Text-to-Image is the one exception, since it never uses a photo.
  *
  * On success, the upload response (a partial shape — sessionId/status/
  * originalImageUrl/originalImageName only) is merged directly into the

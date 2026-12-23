@@ -1,21 +1,15 @@
 /**
- * Rewrite of CreateSessionForm.jsx. Replaces the old single free-text
- * productSku field with a dual-path chooser:
- * - "Personalize a wrapper template" (default): a visual grid from
- *   useWrapperTemplates(), since only wrapper-configured SKUs can ever use
- *   the WRAPPER_COMPOSITE modes and there's no reason to make a user type
- *   one of 2 known SKUs blind.
- * - "Other product (manual SKU)": free text, for sessions that will only
- *   ever use TEXT_TO_IMAGE/IMAGE_TO_IMAGE — there's no general product
- *   catalog for this feature, so manual entry remains the only option for
- *   SKUs outside the wrapper-template registry.
+ * Rewrite of CreateSessionForm.jsx. Dedicated to the Wrapper Composite
+ * journey only — email + a visual grid pick from useWrapperTemplates(),
+ * since only wrapper-configured SKUs can ever use the WRAPPER_COMPOSITE
+ * modes. Text-to-Image/Image-to-Image sessions (which don't involve a
+ * product at all) are created via the separate AI Services journey
+ * (pages/AiServicesLandingPage.tsx), not this form.
  */
 import { useState } from 'react';
 import { useWrapperTemplates } from '../hooks/useWrapperTemplates';
 import { isValidEmail } from '../utils/validation';
 import WrapperTemplatePicker from './WrapperTemplatePicker';
-
-type SkuPath = 'template' | 'manual';
 
 interface CreateSessionFormProps {
     onSubmit: (email: string, productSku: string) => void;
@@ -27,15 +21,13 @@ function CreateSessionForm({ onSubmit, isLoading, error }: CreateSessionFormProp
     const { data: templates, isLoading: templatesLoading } = useWrapperTemplates();
 
     const [email, setEmail] = useState('');
-    const [skuPath, setSkuPath] = useState<SkuPath>('template');
     const [selectedTemplateSku, setSelectedTemplateSku] = useState<string | null>(null);
-    const [manualSku, setManualSku] = useState('');
     const [validationErrors, setValidationErrors] = useState<{
         email?: string;
         productSku?: string;
     }>({});
 
-    const productSku = skuPath === 'template' ? selectedTemplateSku : manualSku.trim();
+    const productSku = selectedTemplateSku;
 
     const validate = (): boolean => {
         const errors: { email?: string; productSku?: string } = {};
@@ -45,10 +37,7 @@ function CreateSessionForm({ onSubmit, isLoading, error }: CreateSessionFormProp
             errors.email = 'Invalid email format';
         }
         if (!productSku) {
-            errors.productSku =
-                skuPath === 'template'
-                    ? 'Please select a wrapper template'
-                    : 'Product SKU is required';
+            errors.productSku = 'Please select a wrapper template';
         }
         setValidationErrors(errors);
         return Object.keys(errors).length === 0;
@@ -89,57 +78,20 @@ function CreateSessionForm({ onSubmit, isLoading, error }: CreateSessionFormProp
             </div>
 
             <div className="mb-6">
-                <div className="flex items-center gap-4 mb-3">
-                    <button
-                        type="button"
-                        className={`text-sm font-semibold pb-1 border-b-2 transition-colors ${
-                            skuPath === 'template'
-                                ? 'border-cyan-600 text-cyan-700 dark:text-cyan-300'
-                                : 'border-transparent text-gray-400 dark:text-gray-500'
-                        }`}
-                        onClick={() => setSkuPath('template')}
-                    >
-                        Personalize a wrapper template
-                    </button>
-                    <button
-                        type="button"
-                        className={`text-sm font-semibold pb-1 border-b-2 transition-colors ${
-                            skuPath === 'manual'
-                                ? 'border-cyan-600 text-cyan-700 dark:text-cyan-300'
-                                : 'border-transparent text-gray-400 dark:text-gray-500'
-                        }`}
-                        onClick={() => setSkuPath('manual')}
-                    >
-                        Other product (manual SKU)
-                    </button>
-                </div>
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-3">
+                    Choose a product to personalize
+                </label>
 
-                {skuPath === 'template' ? (
-                    templatesLoading ? (
-                        <p className="text-sm text-gray-500 dark:text-gray-400">
-                            Loading templates...
-                        </p>
-                    ) : (
-                        <WrapperTemplatePicker
-                            templates={templates || []}
-                            selectedSku={selectedTemplateSku}
-                            onSelect={(sku) => {
-                                setSelectedTemplateSku(sku);
-                                setValidationErrors((prev) => ({ ...prev, productSku: undefined }));
-                            }}
-                        />
-                    )
+                {templatesLoading ? (
+                    <p className="text-sm text-gray-500 dark:text-gray-400">Loading templates...</p>
                 ) : (
-                    <input
-                        type="text"
-                        className="glass-input"
-                        placeholder="e.g., TSHIRT-BLUE-M"
-                        value={manualSku}
-                        onChange={(e) => {
-                            setManualSku(e.target.value);
+                    <WrapperTemplatePicker
+                        templates={templates || []}
+                        selectedSku={selectedTemplateSku}
+                        onSelect={(sku) => {
+                            setSelectedTemplateSku(sku);
                             setValidationErrors((prev) => ({ ...prev, productSku: undefined }));
                         }}
-                        disabled={isLoading}
                     />
                 )}
                 {validationErrors.productSku && (
