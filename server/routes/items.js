@@ -1,7 +1,7 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
-const Item = require("../models/Item");
-const auth = require("../middleware/auth"); // Importing the authentication middleware
+const Item = require('../models/Item');
+const auth = require('../middleware/auth'); // Importing the authentication middleware
 
 // Create - POST request to add a new item
 /*
@@ -16,57 +16,66 @@ In this case, Item.find({ user: req.user }) uses req.user to filter items by the
 items belonging to the authenticated user are retrieved.
     
 */
-router.post("/", auth, async (req, res) => {
-  const newItem = new Item({
-    ...req.body,
-    user: req.user // Associate item with the logged-in user
-  });
-  try {
-    const savedItem = await newItem.save();
-    res.status(201).json(savedItem);
-  } catch (err) {
-    res.status(400).json({ message: err.message });
-  }
+router.post('/', auth, async (req, res) => {
+    const newItem = new Item({
+        ...req.body,
+        user: req.user, // Associate item with the logged-in user
+    });
+    try {
+        const savedItem = await newItem.save();
+        res.status(201).json(savedItem);
+    } catch (err) {
+        res.status(400).json({ message: err.message });
+    }
 });
 
 // Read - GET request to retrieve all items
-router.get("/", auth, async (req, res) => {
-  try {
-    const items = await Item.find({ user: req.user }).sort({ name: 1 }); // Filter items by user ID
-    res.json(items);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
+router.get('/', auth, async (req, res) => {
+    try {
+        const items = await Item.find({ user: req.user }).sort({ name: 1 }); // Filter items by user ID
+        res.json(items);
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
 });
 
 // Update - PUT request to update an item by ID
-router.put("/:id", auth, async (req, res) => {
-  try {
-    const updatedItem = await Item.findOneAndUpdate(
-      { _id: req.params.id, user: req.user }, // Ensure the item belongs to the user
-      req.body,
-      { new: true }
-    );
-    if (!updatedItem) {
-      return res.status(404).json({ message: "Item not found" });
+router.put('/:id', auth, async (req, res) => {
+    try {
+        // Allowlist updatable fields rather than spreading req.body directly, so
+        // a completed-toggle request can't accidentally clobber name/description
+        // (or vice versa) with a stale/partial payload.
+        const update = {};
+        if (req.body.name !== undefined) update.name = req.body.name;
+        if (req.body.description !== undefined) update.description = req.body.description;
+        if (req.body.completed !== undefined) update.completed = req.body.completed;
+        if (req.body.type !== undefined) update.type = req.body.type;
+
+        const updatedItem = await Item.findOneAndUpdate(
+            { _id: req.params.id, user: req.user }, // Ensure the item belongs to the user
+            update,
+            { new: true }
+        );
+        if (!updatedItem) {
+            return res.status(404).json({ message: 'Item not found' });
+        }
+        res.json(updatedItem);
+    } catch (err) {
+        res.status(400).json({ message: err.message });
     }
-    res.json(updatedItem);
-  } catch (err) {
-    res.status(400).json({ message: err.message });
-  }
 });
 
 // Delete - DELETE request to delete an item by ID
-router.delete("/:id", auth, async (req, res) => {
-  try {
-    const item = await Item.findOneAndDelete({ _id: req.params.id, user: req.user }); // Ensure the item belongs to the user
-    if (!item) {
-      return res.status(404).json({ message: "Item not found" });
+router.delete('/:id', auth, async (req, res) => {
+    try {
+        const item = await Item.findOneAndDelete({ _id: req.params.id, user: req.user }); // Ensure the item belongs to the user
+        if (!item) {
+            return res.status(404).json({ message: 'Item not found' });
+        }
+        res.json({ message: 'Item deleted' });
+    } catch (err) {
+        res.status(500).json({ message: err.message });
     }
-    res.json({ message: "Item deleted" });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
 });
 
 module.exports = router;
@@ -237,5 +246,3 @@ Route + Controller + Service = ALL MIXED TOGETHER
 
 If you want, I can refactor your full file into proper MVC structure (copy-paste ready).
 */
-
-

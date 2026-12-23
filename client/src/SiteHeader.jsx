@@ -1,11 +1,8 @@
-import { useContext } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import AuthContext from './features/auth/context/AuthContext';
+import UserMenu from './features/auth/components/UserMenu';
 import ThemeToggle from './shared/components/ThemeToggle';
 
 function SiteHeader() {
-    const { user } = useContext(AuthContext);
-
     return (
         <header className="sticky top-0 z-50 backdrop-blur-xl bg-white/30 dark:bg-white/5 border-b border-white/40 dark:border-white/10 px-6 py-4 flex justify-between items-center gap-4">
             <Link
@@ -32,11 +29,7 @@ function SiteHeader() {
 
                 <ThemeToggle />
 
-                {user && (
-                    <span className="hidden sm:inline text-sm text-gray-700 dark:text-gray-200">
-                        Welcome {user.username}
-                    </span>
-                )}
+                <UserMenu />
             </nav>
         </header>
     );
