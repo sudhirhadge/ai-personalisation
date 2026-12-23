@@ -1,8 +1,9 @@
 /**
- * Upload/delete for the session's source photo. Mode-independent (every
- * generation mode requires status === 'UPLOADED' first), so this component
- * has no awareness of which mode will run afterward — it only cares about
- * getting the session from CREATED to UPLOADED.
+ * Upload/delete for the session's source photo. Mode-independent — it only
+ * cares about getting the session from CREATED to UPLOADED, with no
+ * awareness of which mode will run afterward. Callers only render this when
+ * the selected mode actually needs a photo (every mode except
+ * Text-to-Image).
  */
 import { useRef, useState } from 'react';
 import { useSession } from '../hooks/useSession';
@@ -61,9 +62,7 @@ function ImageUploader() {
         <div>
             <h3 className="text-lg font-semibold text-gray-900 mb-3">Your Photo</h3>
 
-            {validationError && (
-                <div className="alert alert-error text-sm">{validationError}</div>
-            )}
+            {validationError && <div className="alert alert-error text-sm">{validationError}</div>}
             {uploadImage.isError && (
                 <div className="alert alert-error text-sm">{uploadImage.error.message}</div>
             )}

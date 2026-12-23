@@ -10,7 +10,8 @@ export type SessionStatus = 'CREATED' | 'UPLOADED' | 'PROCESSING' | 'DONE' | 'FA
 export interface Session {
     sessionId: string;
     email: string;
-    productSku: string;
+    /** Null for AI Services sessions (Text-to-Image / Image-to-Image), which have no product. */
+    productSku: string | null;
     status: SessionStatus;
     /**
      * Server-computed link. Only trustworthy on the POST /sessions response —
@@ -42,7 +43,7 @@ export interface Session {
 export interface CreateSessionResponse {
     sessionId: string;
     email: string;
-    productSku: string;
+    productSku: string | null;
     status: SessionStatus;
     /** Correct at creation time — safe to use directly, unlike the
      * GET /sessions/me copy of this field (see the Session.personalizationLink

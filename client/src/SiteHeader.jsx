@@ -27,6 +27,19 @@ function SiteHeader() {
                     Personalize Now
                 </NavLink>
 
+                <NavLink
+                    to="/ai-services"
+                    className={({ isActive }) =>
+                        `text-sm font-semibold px-3 py-2 rounded-xl transition-all duration-200 ${
+                            isActive
+                                ? 'bg-white/50 dark:bg-white/10 text-cyan-800 dark:text-cyan-200'
+                                : 'text-gray-700 dark:text-gray-200 hover:bg-white/30 dark:hover:bg-white/10'
+                        }`
+                    }
+                >
+                    AI Services
+                </NavLink>
+
                 <ThemeToggle />
 
                 <UserMenu />

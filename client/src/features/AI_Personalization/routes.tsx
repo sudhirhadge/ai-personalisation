@@ -10,12 +10,16 @@
 import { Route, Routes } from 'react-router-dom';
 import CreateSessionPage from './pages/CreateSessionPage';
 import PersonalizeNowPage from './pages/PersonalizeNowPage';
+import AiServicesLandingPage from './pages/AiServicesLandingPage';
+import AiServicesPage from './pages/AiServicesPage';
 
 function AIPersonalizationRoutes() {
     return (
         <Routes>
             <Route path="/personalise" element={<CreateSessionPage />} />
             <Route path="/personalize-now" element={<PersonalizeNowPage />} />
+            <Route path="/ai-services" element={<AiServicesLandingPage />} />
+            <Route path="/ai-services-now" element={<AiServicesPage />} />
         </Routes>
     );
 }

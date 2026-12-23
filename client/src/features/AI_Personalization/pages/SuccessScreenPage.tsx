@@ -1,24 +1,36 @@
 /**
- * Rewrite of SuccessScreen.jsx. Builds the personalization link from
- * sessionData.jwtToken via buildPersonalizeNowUrl (utils/personalizationLink.ts)
- * rather than reading/re-parsing sessionData.personalizationLink — the old
+ * Rewrite of SuccessScreen.jsx. Shared by both the Wrapper and AI Services
+ * journeys — each caller (CreateSessionPage / AiServicesLandingPage) builds
+ * the deep link from sessionData.jwtToken via the right personalizationLink.ts
+ * helper and passes in the concrete continue/back destinations, rather than
+ * this component branching on which journey created the session. Builds the
+ * link from jwtToken (not sessionData.personalizationLink) because the old
  * code split the token out of that string with
  * `personalizationLink.split('token=')[1]`, which was fragile and pointless
  * given jwtToken is already sitting right next to it in the same response.
  */
-import { useNavigate } from 'react-router-dom';
 import CopyLinkButton from '../components/CopyLinkButton';
-import { buildPersonalizeNowUrl } from '../utils/personalizationLink';
 import type { CreateSessionResponse } from '../types/session';
 
 interface SuccessScreenPageProps {
     sessionData: CreateSessionResponse;
+    /** Deep link to continue into (e.g. /personalize-now?token=... or /ai-services-now?token=...). */
+    link: string;
+    /** Label for the primary continue button. */
+    continueLabel: string;
+    /** Called when the primary continue button is clicked. */
+    onContinue: () => void;
+    /** Called when "Create another session" is clicked. */
+    onCreateAnother: () => void;
 }
 
-function SuccessScreenPage({ sessionData }: SuccessScreenPageProps) {
-    const navigate = useNavigate();
-    const link = buildPersonalizeNowUrl(sessionData.jwtToken);
-
+function SuccessScreenPage({
+    sessionData,
+    link,
+    continueLabel,
+    onContinue,
+    onCreateAnother,
+}: SuccessScreenPageProps) {
     return (
         <div className="min-h-screen watery-bg flex items-center py-12 px-4 sm:px-6 lg:px-8">
             <div className="max-w-xl mx-auto w-full relative z-10">
@@ -44,11 +56,17 @@ function SuccessScreenPage({ sessionData }: SuccessScreenPageProps) {
                     <div className="text-center mb-6">
                         <h1 className="text-3xl font-extrabold glass-text">Session Created!</h1>
                         <p className="mt-3 text-gray-600 dark:text-gray-300">
-                            Your personalization session for{' '}
-                            <span className="font-semibold text-gray-900 dark:text-white">
-                                {sessionData.productSku}
-                            </span>{' '}
-                            is ready
+                            {sessionData.productSku ? (
+                                <>
+                                    Your personalization session for{' '}
+                                    <span className="font-semibold text-gray-900 dark:text-white">
+                                        {sessionData.productSku}
+                                    </span>{' '}
+                                    is ready
+                                </>
+                            ) : (
+                                'Your AI generation session is ready'
+                            )}
                         </p>
                     </div>
 
@@ -72,19 +90,14 @@ function SuccessScreenPage({ sessionData }: SuccessScreenPageProps) {
                             <CopyLinkButton link={link} />
                         </div>
 
-                        <button
-                            onClick={() =>
-                                navigate(`/personalize-now?token=${sessionData.jwtToken}`)
-                            }
-                            className="glass-btn-primary w-full"
-                        >
-                            Personalize Now
+                        <button onClick={onContinue} className="glass-btn-primary w-full">
+                            {continueLabel}
                         </button>
                     </div>
 
                     <div className="text-center">
                         <button
-                            onClick={() => navigate('/personalise')}
+                            onClick={onCreateAnother}
                             className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 text-sm font-medium transition-colors"
                         >
                             ← Create another session

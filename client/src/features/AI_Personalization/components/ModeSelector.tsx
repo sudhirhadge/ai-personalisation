@@ -1,30 +1,22 @@
 /**
- * Renders the 4 modes from GENERATION_MODES as selectable cards. Wrapper
- * modes are filtered out entirely when the session's productSku has no
- * entry in the wrapper-templates catalog — this avoids the user picking a
- * mode and then hitting the backend's "No wrapper template configured for
- * product: X" 400 (server/controllers/aiController.js), by simply not
- * offering an option that can't succeed for this session.
+ * Renders the wrapper modes from GENERATION_MODES as selectable cards.
+ * Mounted only from the Wrapper Composite journey (PersonalizeNowPage),
+ * which always starts from a session whose productSku was picked from the
+ * wrapper-templates catalog — so both wrapper modes are always valid here.
+ * Text-to-Image/Image-to-Image live in their own AI Services journey
+ * (pages/AiServicesPage.tsx) and are never offered by this component.
  */
 import { GENERATION_MODE_LIST } from '../config/generationModes';
 import { useSession } from '../hooks/useSession';
-import { useWrapperTemplates } from '../hooks/useWrapperTemplates';
 import { usePersonalizationWizard } from '../context/PersonalizationWizardContext';
 
 function ModeSelector() {
     const { data: session } = useSession();
-    const { data: wrapperTemplates } = useWrapperTemplates();
     const { selectedMode, selectMode } = usePersonalizationWizard();
 
     if (!session) return null;
 
-    const sessionHasWrapperTemplate = Boolean(
-        wrapperTemplates?.some((template) => template.sku === session.productSku)
-    );
-
-    const availableModes = GENERATION_MODE_LIST.filter(
-        (config) => !config.requiresWrapperTemplate || sessionHasWrapperTemplate
-    );
+    const availableModes = GENERATION_MODE_LIST.filter((config) => config.requiresWrapperTemplate);
 
     return (
         <div>

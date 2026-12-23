@@ -12,7 +12,7 @@ import type { CreateSessionResponse } from '../types/session';
 
 interface CreateSessionInput {
     email: string;
-    productSku: string;
+    productSku?: string;
 }
 
 export function useCreateSession() {

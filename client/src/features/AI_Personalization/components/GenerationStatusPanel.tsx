@@ -15,7 +15,12 @@ import { Link } from 'react-router-dom';
 import { useSession } from '../hooks/useSession';
 import { useJobStatus } from '../hooks/useJobStatus';
 
-function GenerationStatusPanel() {
+interface GenerationStatusPanelProps {
+    /** Where "start a new session" links to — differs per journey (/personalise vs /ai-services). */
+    newSessionUrl: string;
+}
+
+function GenerationStatusPanel({ newSessionUrl }: GenerationStatusPanelProps) {
     const { data: session } = useSession();
     // Keeps the poll alive for as long as this panel is mounted; useJobStatus
     // itself stops refetching once status is DONE/FAILED.
@@ -55,7 +60,7 @@ function GenerationStatusPanel() {
                     alt="Generated result"
                     className="w-full rounded-lg border-2 border-gray-200"
                 />
-                <Link to="/personalise" className="btn-secondary inline-block mt-4">
+                <Link to={newSessionUrl} className="btn-secondary inline-block mt-4">
                     Start a new session to try a different mode
                 </Link>
             </div>
@@ -68,7 +73,7 @@ function GenerationStatusPanel() {
                 <div className="alert alert-error">
                     {session.aiError || 'Generation failed. Please try again.'}
                 </div>
-                <Link to="/personalise" className="btn-secondary inline-block mt-2">
+                <Link to={newSessionUrl} className="btn-secondary inline-block mt-2">
                     Start a new session
                 </Link>
             </div>

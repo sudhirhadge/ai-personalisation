@@ -94,7 +94,7 @@ function PersonalizeWizard() {
     ) {
         return (
             <div className="bg-white rounded-xl shadow-lg p-6 mt-6">
-                <GenerationStatusPanel />
+                <GenerationStatusPanel newSessionUrl="/personalise" />
             </div>
         );
     }

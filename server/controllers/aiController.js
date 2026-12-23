@@ -1,13 +1,18 @@
 /**
  * AI Controller
  * Handles HTTP requests for AI image generation
- * 
+ *
  * Architectural Decision:
  * - Controller handles only HTTP concerns
  * - Uses aiQueue for background processing
  * - Returns job ID for status tracking
  */
-const { aiQueue, aiImageToImageQueue, aiWrapperCompositeQueue, aiWrapperCompositeMultiRefQueue } = require('../queues/aiQueue');
+const {
+    aiQueue,
+    aiImageToImageQueue,
+    aiWrapperCompositeQueue,
+    aiWrapperCompositeMultiRefQueue,
+} = require('../queues/aiQueue');
 const sessionRepository = require('../repositories/sessionRepository');
 const { AI_JOB_TYPES } = require('../constants/aiJobs');
 const imageCompositeService = require('../services/imageCompositeService');
@@ -16,11 +21,11 @@ const imageCompositeService = require('../services/imageCompositeService');
  * POST /api/v1/sessions/me/generate-image-from-image
  * Trigger AI image generation
  * Protected endpoint (requires JWT)
- * 
+ *
  * Request:
  * - Headers: Authorization: Bearer <jwt_token>
  * - Body: { prompt: string }
- * 
+ *
  * Response:
  * {
  *   success: true,
@@ -42,7 +47,6 @@ const imageCompositeService = require('../services/imageCompositeService');
 async function triggerAIGeneration({ req, res, queue, jobType }) {
     try {
         // const { prompt, wrapperImageUrl } = req.body; // wrapperImageUrl removed from here
-
 
         /*
         Why trusting wrapperImageUrl from req.body is dangerous
@@ -83,8 +87,10 @@ The fix — look up the wrapper URL server-side from productSku, exactly like WR
             });
         }
 
-        // Check if session has uploaded image
-        if (session.status !== 'UPLOADED') {
+        // Only job types that actually consume the user's photo need it
+        // uploaded first (e.g. TEXT_TO_IMAGE generates from a prompt alone
+        // and can run straight from a freshly-created session).
+        if (jobType.requiresOriginalImage && session.status !== 'UPLOADED') {
             return res.status(400).json({
                 success: false,
                 error: 'Please upload an image first before generating AI',
@@ -124,7 +130,7 @@ The fix — look up the wrapper URL server-side from productSku, exactly like WR
         // Update session status to PROCESSING immediately
         await sessionRepository.updateStatusById(sessionId, 'PROCESSING', {
             aiJobId: job.id,
-            aiJobType: jobType.queueName // // NEW — remembers which queue this job lives in so getAIStatus can look it up correctly later instead of assuming a single hardcoded queue.
+            aiJobType: jobType.queueName, // // NEW — remembers which queue this job lives in so getAIStatus can look it up correctly later instead of assuming a single hardcoded queue.
         });
 
         console.log(`🎨 AI job added: ${job.id} for session ${sessionId} for user - `);
@@ -218,7 +224,7 @@ async function generateAIWrapperCompositeMultiRef(req, res, next) {
  * GET /api/v1/sessions/me/status/:aiJobId
  * Get AI job status
  * Protected endpoint (requires JWT)
- * 
+ *
  * Response:
  * {
  *   success: true,
@@ -305,7 +311,6 @@ async function getAIStatus(req, res, next) {
         });
     }
 }
-
 
 module.exports = {
     generateAIImage,

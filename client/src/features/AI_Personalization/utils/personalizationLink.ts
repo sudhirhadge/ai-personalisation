@@ -11,3 +11,14 @@ export function buildPersonalizeNowUrl(jwtToken: string): string {
     const frontendUrl = import.meta.env.VITE_FRONTEND_URL || window.location.origin;
     return `${frontendUrl}/personalize-now?token=${jwtToken}`;
 }
+
+/**
+ * Same idea as buildPersonalizeNowUrl, but for the separate AI Services
+ * journey (Text-to-Image / Image-to-Image), which deep-links to
+ * /ai-services-now instead — a new path, never emailed before this journey
+ * existed, so it carries none of /personalize-now's backward-compat baggage.
+ */
+export function buildAiServicesNowUrl(jwtToken: string): string {
+    const frontendUrl = import.meta.env.VITE_FRONTEND_URL || window.location.origin;
+    return `${frontendUrl}/ai-services-now?token=${jwtToken}`;
+}

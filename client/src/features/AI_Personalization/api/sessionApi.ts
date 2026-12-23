@@ -10,7 +10,7 @@ import { apiGet, apiPost } from './httpClient';
 import type { CreateSessionResponse, Session } from '../types/session';
 
 export const sessionApi = {
-    createSession(email: string, productSku: string): Promise<CreateSessionResponse> {
+    createSession(email: string, productSku?: string): Promise<CreateSessionResponse> {
         return apiPost<CreateSessionResponse>('/sessions', { email, productSku });
     },
 

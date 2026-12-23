@@ -1,7 +1,7 @@
 /**
  * Session Controller
  * Handles HTTP requests for session management
- * 
+ *
  * Architectural Decision:
  * - Controllers handle only HTTP concerns (request/response, validation)
  * - Business logic delegated to services
@@ -16,13 +16,13 @@ const config = require('../config');
 /**
  * POST /api/v1/sessions
  * Create a new personalization session
- * 
+ *
  * Request Body:
  * {
  *   email: string,
- *   productSku: string
+ *   productSku?: string  // omitted for AI Services (text/image) sessions
  * }
- * 
+ *
  * Response:
  * {
  *   success: true,
@@ -39,11 +39,13 @@ async function createSession(req, res, next) {
     try {
         const { email, productSku } = req.body;
 
-        // Validation
-        if (!email || !productSku) {
+        // Validation — productSku is optional (AI Services sessions have no
+        // product; Wrapper journey sessions always send one from the
+        // template picker)
+        if (!email) {
             return res.status(400).json({
                 success: false,
-                error: 'Email and productSku are required',
+                error: 'Email is required',
             });
         }
 
@@ -59,7 +61,7 @@ async function createSession(req, res, next) {
         // Create session first to get MongoDB _id
         const session = await sessionRepository.create({
             email: email.toLowerCase(),
-            productSku,
+            productSku: productSku || null,
             jwtToken: tokenService.generateSessionToken(), // UUID for DB
         });
 
@@ -68,7 +70,7 @@ async function createSession(req, res, next) {
 
         // Send email (non-blocking - don't await to avoid slowing down response)
         // In production, this would be queued via BullMQ
-        emailService.sendPersonalizationEmail(session).catch(err => {
+        emailService.sendPersonalizationEmail(session).catch((err) => {
             console.error('Email sending failed:', err);
         });
 
@@ -95,10 +97,10 @@ async function createSession(req, res, next) {
 /**
  * GET /api/v1/sessions/me
  * Get current session by email from JWT token
- * 
+ *
  * Headers:
  * Authorization: Bearer <jwt_token>
- * 
+ *
  * Response:
  * {
  *   success: true,
@@ -152,11 +154,11 @@ async function getCurrentSession(req, res, next) {
             aiJobType: session.aiJobType,
             processedImageUrl: session.processedImageUrl,
             aiError: session.aiError,
-        }
+        };
 
         res.json({
             success: true,
-            data
+            data,
         });
     } catch (error) {
         console.error('Get current session error:', error);

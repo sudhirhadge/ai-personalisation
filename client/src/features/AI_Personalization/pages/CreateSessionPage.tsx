@@ -3,15 +3,27 @@
  * useCreateSession (TanStack Query mutation) instead of a hand-rolled
  * isLoading/error/sessionData useState trio calling sessionApi directly.
  */
+import { useNavigate } from 'react-router-dom';
 import CreateSessionForm from '../components/CreateSessionForm';
 import SuccessScreenPage from './SuccessScreenPage';
 import { useCreateSession } from '../hooks/useCreateSession';
+import { buildPersonalizeNowUrl } from '../utils/personalizationLink';
 
 function CreateSessionPage() {
+    const navigate = useNavigate();
     const createSession = useCreateSession();
 
     if (createSession.isSuccess) {
-        return <SuccessScreenPage sessionData={createSession.data} />;
+        const { jwtToken } = createSession.data;
+        return (
+            <SuccessScreenPage
+                sessionData={createSession.data}
+                link={buildPersonalizeNowUrl(jwtToken)}
+                continueLabel="Personalize Now"
+                onContinue={() => navigate(`/personalize-now?token=${jwtToken}`)}
+                onCreateAnother={() => navigate('/personalise')}
+            />
+        );
     }
 
     return (
